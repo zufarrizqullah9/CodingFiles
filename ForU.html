@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IsengAjaBarangkaliSuka</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FFF3E0 0%, #FCE4EC 100%);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-x: hidden;
+    }
+
+    .hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -60px;
+      font-size: 1.4rem;
+      animation: riseUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes riseUp {
+      0%   { transform: translateY(0) rotate(-10deg); opacity: 0.7; }
+      80%  { opacity: 0.4; }
+      100% { transform: translateY(-110vh) rotate(15deg); opacity: 0; }
+    }
+
+    .screen { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+
+    /* ── QR SCREEN ── */
+    #qr-screen { animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1) both; text-align: center; }
+    #qr-screen.hide { animation: fadeOutScale 0.5s ease forwards; }
+
+    .qr-bubble {
+      background: #fff;
+      border-radius: 28px;
+      padding: 2rem 1.8rem 1.8rem;
+      border: 2px solid #FFD6A5;
+      box-shadow: 0 10px 40px rgba(255,140,66,0.18);
+      position: relative;
+    }
+
+    .qr-emoji-top { font-size: 3rem; margin-bottom: 0.4rem; display: block; animation: wobble 2s ease-in-out infinite; }
+    @keyframes wobble {
+      0%,100% { transform: rotate(-8deg); }
+      50%      { transform: rotate(8deg); }
+    }
+
+    .qr-title { font-family: 'Pacifico', cursive; font-size: 1.5rem; color: #E8640A; margin-bottom: 0.2rem; }
+    .qr-sub { font-size: 0.88rem; color: #C2956A; margin-bottom: 1.2rem; }
+
+    .qr-frame {
+      display: inline-block;
+      padding: 12px;
+      background: #fff;
+      border-radius: 16px;
+      border: 2.5px dashed #FFB347;
+      box-shadow: 0 4px 16px rgba(255,140,66,0.15);
+      margin-bottom: 1rem;
+    }
+    .qr-frame img { display: block; border-radius: 6px; width: 180px; height: 180px; }
+
+    .qr-hint { font-size: 0.78rem; color: #C2956A; margin-bottom: 1.2rem; line-height: 1.6; }
+
+    .btn-open {
+      display: inline-block;
+      padding: 0.75rem 2.2rem;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, #FF8C42, #E8640A);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(232,100,10,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-open:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 24px rgba(232,100,10,0.35); }
+    .btn-open:active { transform: scale(0.96); }
+
+    .qr-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -18px; left: 50%;
+      transform: translateX(-50%);
+      border: 10px solid transparent;
+      border-top-color: #FFD6A5;
+    }
+    .qr-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -15px; left: 50%;
+      transform: translateX(-50%);
+      border: 9px solid transparent;
+      border-top-color: #fff;
+      z-index: 1;
+    }
+
+    .couple-emoji { font-size: 2.4rem; margin-top: 1.6rem; display: block; animation: bounce 1.2s ease-in-out infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* ── CARD SCREEN ── */
+    #card-screen { display: none; opacity: 0; text-align: center; }
+    #card-screen.show { display: block; animation: popIn 0.8s cubic-bezier(.34,1.56,.64,1) forwards; }
+
+    .card {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #FFF9F0 0%, #FFF0F5 60%, #FFF3E0 100%);
+      border: 2px solid #FFD6A5;
+      box-shadow: 0 12px 40px rgba(255,140,66,0.18);
+      padding: 2.4rem 1.8rem 2rem;
+    }
+
+    .confetti-strip {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+        #FFB347 0%,#FFB347 14.28%,#FF8C42 14.28%,#FF8C42 28.57%,
+        #FFD6A5 28.57%,#FFD6A5 42.85%,#FFC0CB 42.85%,#FFC0CB 57.14%,
+        #FFB347 57.14%,#FFB347 71.42%,#FF8C42 71.42%,#FF8C42 85.71%,
+        #FFD6A5 85.71%,#FFD6A5 100%);
+    }
+
+    .card-emoji { font-size: 3.5rem; margin: 0.6rem 0 0.2rem; display: block; animation: spin-slow 10s linear infinite; }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .card-title { font-family: 'Pacifico', cursive; font-size: 2.1rem; color: #E8640A; margin: 0.4rem 0 0.1rem; text-shadow: 0 2px 8px rgba(232,100,10,0.13); }
+    .card-sub { font-size: 0.9rem; color: #C25C0A; margin-bottom: 1.2rem; letter-spacing: 0.04em; }
+
+    .divider { display: flex; align-items: center; gap: 8px; margin: 0.8rem 0; }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, #FFBF80, transparent); }
+
+    .message-box {
+      background: rgba(255,183,71,0.08);
+      border-radius: 16px;
+      border: 1px dashed #FFD6A5;
+      padding: 1rem 1.2rem;
+      margin: 0.8rem 0 1rem;
+    }
+    .message { font-size: 0.97rem; color: #7A4A1E; line-height: 1.8; }
+
+    .sticker-row { display: flex; justify-content: center; gap: 0.8rem; margin: 1rem 0; font-size: 1.7rem; flex-wrap: wrap; }
+    .sticker-row span { display: inline-block; animation: float 2.5s ease-in-out infinite; }
+    .sticker-row span:nth-child(2) { animation-delay: 0.3s; }
+    .sticker-row span:nth-child(3) { animation-delay: 0.6s; }
+    .sticker-row span:nth-child(4) { animation-delay: 0.9s; }
+    .sticker-row span:nth-child(5) { animation-delay: 1.2s; }
+    .sticker-row span:nth-child(6) { animation-delay: 1.5s; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+    .love-meter {
+      margin: 1rem 0 0.5rem;
+      background: rgba(255,183,71,0.1);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      border: 1px solid #FFD6A5;
+    }
+    .love-label { font-size: 0.8rem; color: #C25C0A; margin-bottom: 0.5rem; font-weight: 700; letter-spacing: 0.06em; }
+    .love-bar-bg { background: #FFE5C2; border-radius: 50px; height: 14px; overflow: hidden; }
+    .love-bar-fill { height: 100%; width: 0; border-radius: 50px; background: linear-gradient(90deg, #FFB347, #E8640A); animation: fillBar 2s 0.5s ease forwards; }
+    @keyframes fillBar { to { width: 100%; } }
+    .love-percent { font-size: 0.75rem; color: #E8640A; margin-top: 0.35rem; font-weight: 700; }
+
+    .footer-note { font-size: 0.8rem; color: #C2956A; margin-top: 1rem; font-style: italic; }
+
+    .blob { position: absolute; border-radius: 50%; opacity: 0.12; pointer-events: none; }
+    .blob-tl { width: 100px; height: 100px; background: #FFB347; top: -30px; left: -30px; }
+    .blob-br { width: 80px; height: 80px; background: #FF8C42; bottom: -25px; right: -25px; }
+
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.7) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes fadeOutScale {
+      0%   { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <!-- SCREEN 1: QR -->
+  <div class="screen" id="qr-screen">
+    <div class="qr-bubble">
+      <span class="qr-emoji-top"></span>
+      <div class="qr-title">Coba Di Scan Dulu</div>
+      <p class="qr-sub">Ada pesan rahasia buat kaka</p>
+      <div class="qr-frame">
+        <img id="qr-img" src="" alt="QR Code" />
+      </div>
+      <p class="qr-hint">coba scan barcode nya<br>ada sesuatu yg penting soalnya</p>
+      <button class="btn-open" onclick="openCard()">Udah? Buka kartunya!</button>
+    </div>
+    <span class="couple-emoji"></span>
+  </div>
+
+  <!-- SCREEN 2: CARD -->
+  <div class="screen" id="card-screen">
+    <div class="card">
+      <div class="confetti-strip"></div>
+      <div class="blob blob-tl"></div>
+      <div class="blob blob-br"></div>
+
+      <span class="card-emoji">☀️</span>
+      <div class="card-title">Semangat kerja nya ya kaa</div>
+      <div class="card-sub">khusus buat kaka ini</div>
+
+      <div class="divider"><div class="divider-line"></div><span>🌟</span><div class="divider-line"></div></div>
+
+      <div class="message-box">
+        <p class="message">
+          Hai kak dian, semoga hari ini<br>
+          penuh senyum, tawa, dan hal-hal<br>
+          kecil yang bikin kamu bahagia, dan juga<br>
+          semoga hari ini gada hal' yg bikin kaka cape kaya kemarin<br>
+          Jangan lupa makan, minum air,<br>
+          dan inget kalau ada yang<br>
+          selalu menunggu cerita dr kaka<br>
+        </p>
+      </div>
+
+      <div class="love-meter">
+        <div class="love-label">KAKA HARUS SEMANGAT PENUH SEPERTI DI BAR BAWAH INI</div>
+        <div class="love-bar-bg"><div class="love-bar-fill"></div></div>
+        <div class="love-percent">semoga dr yg ga semangat jadi semangat lagi</div>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div><span>🌟</span><div class="divider-line"></div></div>
+
+      <p class="footer-note">ini dibuat iseng ka wkwk<br>semoga kaka suka ya<br>kalo kaka ga sibuk texting me oke? wkwk</p>
+    </div>
+  </div>
+
+  <script>
+    const pesan = encodeURIComponent("Hei sayang~ kamu lagi baca ini artinya ada yang mikirin kamu terus! Have a nice day ya, semoga harimu seindah senyummu 🌸💛");
+    document.getElementById('qr-img').src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + pesan + "&color=C25C0A&bgcolor=ffffff&qzone=1";
+
+    const emojis = ['❤️','🧡','💛','💕','💖','🌸','✨','🦋'];
+    const bg = document.getElementById('heartsBg');
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'heart-float';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      el.style.animationDuration = (6 + Math.random() * 8) + 's';
+      el.style.animationDelay = (Math.random() * 8) + 's';
+      bg.appendChild(el);
+    }
+
+    function openCard() {
+      const qr = document.getElementById('qr-screen');
+      const card = document.getElementById('card-screen');
+      qr.classList.add('hide');
+      setTimeout(() => {
+        qr.style.display = 'none';
+        card.classList.add('show');
+        for (let i = 0; i < 12; i++) {
+          const el = document.createElement('div');
+          el.className = 'heart-float';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 100 + '%';
+          el.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+          el.style.animationDuration = (4 + Math.random() * 4) + 's';
+          el.style.animationDelay = '0s';
+          bg.appendChild(el);
+        }
+      }, 500);
+    }
+  </script>
+
+</body>
+</html>
